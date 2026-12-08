@@ -1,6 +1,7 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "label": "snapshots",
   "message": "2",
-  "color": "blue"
+  "color": "blue",
+  "cacheSeconds": 60
 }

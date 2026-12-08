@@ -1,6 +1,7 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "label": "latest backup",
   "message": "2026-12-08T12:28Z",
-  "color": "brightgreen"
+  "color": "brightgreen",
+  "cacheSeconds": 60
 }

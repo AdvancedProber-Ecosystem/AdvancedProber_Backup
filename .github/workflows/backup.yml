@@ -42,6 +42,7 @@ jobs:
           chmod 644 ~/.ssh/known_hosts
 
       - name: Dump the database on the server
+        id: dump
         if: env.DEPLOY_HOST != ''
         run: |
           set -euo pipefail
@@ -70,7 +71,45 @@ jobs:
             exit 1
           fi
           mv "$partial" "$target"
+          echo "timestamp=$timestamp" >> "$GITHUB_OUTPUT"
           echo "snapshot: $target ($(du -h "$target" | cut -f1))"
+
+      - name: Record snapshot contents
+        if: env.DEPLOY_HOST != ''
+        run: |
+          set -euo pipefail
+          mkdir -p manifests
+          ssh -o BatchMode=yes -o ConnectTimeout=20 "advancedprober-prod@$DEPLOY_HOST" \
+            "DB_NAME='$DB_NAME' bash -s" <<'REMOTE' > /tmp/row-counts.txt
+          set -euo pipefail
+          sudo -n -u postgres psql -d "$DB_NAME" -At -F '|' -c "
+            SELECT c.relname,
+                   (xpath('/row/c/text()',
+                          query_to_xml(format('select count(*) as c from %I.%I', n.nspname, c.relname),
+                                       false, true, '')))[1]::text::bigint
+            FROM pg_class c
+            JOIN pg_namespace n ON n.oid = c.relnamespace
+            WHERE c.relkind = 'r' AND n.nspname = 'public'
+            ORDER BY c.relname"
+REMOTE
+          python3 - "${{ steps.dump.outputs.timestamp }}" <<'PY'
+          import json, pathlib, sys
+          excluded = {"tokens", "operator_login_challenges", "upload_30s_logs"}
+          tables = []
+          for line in pathlib.Path("/tmp/row-counts.txt").read_text().splitlines():
+              if "|" not in line:
+                  continue
+              name, rows = line.split("|", 1)
+              if name in excluded:
+                  continue
+              tables.append({"name": name, "rows": int(rows)})
+          manifest = {"snapshot": sys.argv[1], "tables": tables}
+          pathlib.Path("manifests").mkdir(exist_ok=True)
+          pathlib.Path(f"manifests/advancedprober-{sys.argv[1]}.json").write_text(
+              json.dumps(manifest, indent=2) + "\n"
+          )
+          print(f"manifest: {len(tables)} tables, {sum(t['rows'] for t in tables)} rows")
+          PY
 
       - name: Drop oversized snapshots
         if: env.DEPLOY_HOST != ''
@@ -79,6 +118,7 @@ jobs:
           max=$((MAX_FILE_MB * 1024 * 1024))
           find dumps -maxdepth 1 -name '*.dump' -size +"$max"c -print -delete | while read -r path; do
             echo "::warning::Removing $path: larger than ${MAX_FILE_MB} MB GitHub file limit"
+            rm -f "manifests/$(basename "${path%.dump}").json"
           done
 
       - name: Prune to the newest snapshots
@@ -90,6 +130,12 @@ jobs:
           if ((${#snapshots[@]} > retain)); then
             rm -f "${snapshots[@]:retain}"
           fi
+          # Manifests only make sense next to their dump.
+          for manifest in manifests/*.json; do
+            [ -e "$manifest" ] || continue
+            base="$(basename "$manifest" .json)"
+            [ -f "dumps/${base}.dump" ] || rm -f "$manifest"
+          done
 
       - name: Regenerate stats and badges
         if: env.DEPLOY_HOST != ''
@@ -101,7 +147,7 @@ jobs:
           set -euo pipefail
           git config user.name "advancedprober-backup"
           git config user.email "backup@advancedprober.invalid"
-          git add -A dumps badges README.md
+          git add -A dumps manifests badges README.md SNAPSHOTS.md
           if git diff --cached --quiet; then
             echo "No changes to commit."
             exit 0

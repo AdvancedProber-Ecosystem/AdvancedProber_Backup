@@ -5,9 +5,9 @@
 Hourly, non-sensitive research-data snapshots of the AdvancedProber PostgreSQL database.
 
 [![backup workflow](https://img.shields.io/github/actions/workflow/status/AdvancedProber-Ecosystem/AdvancedProber_Backup/backup.yml?style=for-the-badge&label=backup&logo=githubactions&logoColor=white)](https://github.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/actions/workflows/backup.yml)
-[![latest snapshot](https://img.shields.io/endpoint?style=for-the-badge&label=latest&logo=clockify&logoColor=white&url=https://raw.githubusercontent.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/main/badges/latest.json)](https://github.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/tree/main/dumps)
-[![snapshots](https://img.shields.io/endpoint?style=for-the-badge&label=snapshots&logo=postgresql&logoColor=white&url=https://raw.githubusercontent.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/main/badges/dumps.json)](https://github.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/tree/main/dumps)
-[![total size](https://img.shields.io/endpoint?style=for-the-badge&label=on%20disk&logo=files&logoColor=white&url=https://raw.githubusercontent.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/main/badges/size.json)](https://github.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/tree/main/dumps)
+[![latest snapshot](https://img.shields.io/endpoint?style=for-the-badge&label=latest&logo=clockify&logoColor=white&cacheSeconds=60&url=https://raw.githubusercontent.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/main/badges/latest.json)](https://github.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/tree/main/dumps)
+[![snapshots](https://img.shields.io/endpoint?style=for-the-badge&label=snapshots&logo=postgresql&logoColor=white&cacheSeconds=60&url=https://raw.githubusercontent.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/main/badges/dumps.json)](https://github.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/tree/main/dumps)
+[![total size](https://img.shields.io/endpoint?style=for-the-badge&label=on%20disk&logo=files&logoColor=white&cacheSeconds=60&url=https://raw.githubusercontent.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/main/badges/size.json)](https://github.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/tree/main/dumps)
 [![format](https://img.shields.io/badge/format-pg__dump%20%2B%20zstd-336791?style=for-the-badge&logo=postgresql&logoColor=white)](#restore)
 [![retention](https://img.shields.io/badge/retention-48%20snapshots-8A2BE2?style=for-the-badge&logo=databricks&logoColor=white)](#how-it-works)
 [![scope](https://img.shields.io/badge/scope-non--sensitive%20research%20data-2EA043?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](#what-is-in-a-snapshot)
@@ -32,6 +32,8 @@ non-sensitive research data**: `tokens`, `operator_login_challenges`, and
 | Last 24h coverage | **1/24 hours** |
 | Average snapshot | 1.3 MB |
 | Last 7 days (old → new) | `······█` |
+
+_Table counts are collected from the next snapshot onward; older dumps keep their size and timestamp only._
 
 <!-- STATS:END -->
 
@@ -78,8 +80,11 @@ psql -d advancedprober_restore -c "select count(*) from temperature_readings;"
 3. It commits and pushes. Nothing is stored or scheduled on the server, so the
    only copy of a snapshot is the committed one.
 
-The README only ever shows aggregate stats — the full snapshot list stays in
-[`dumps/`](dumps), so this page does not grow as the archive fills up.
+This page only shows aggregate stats plus the contents of the newest snapshot.
+The timestamp/size/row-count list of every retained snapshot lives in
+[SNAPSHOTS.md](SNAPSHOTS.md), so this README does not grow as the archive fills
+up. Raw files are in [`dumps/`](dumps) and their row counts in
+[`manifests/`](manifests).
 
 Required host access and the repository secrets are documented in
 [server/README.md](server/README.md).

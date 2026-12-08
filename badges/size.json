@@ -1,6 +1,7 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "label": "total size",
   "message": "2.7 MB",
-  "color": "blueviolet"
+  "color": "blueviolet",
+  "cacheSeconds": 60
 }
