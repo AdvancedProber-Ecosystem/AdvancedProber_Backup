@@ -66,7 +66,7 @@ def load_manifest(snapshot: str) -> list[dict] | None:
 def write_badge(name: str, label: str, message: str, color: str) -> None:
     BADGES.mkdir(exist_ok=True)
     payload = {
-        "schemaVersion": 2,
+        "schemaVersion": 1,
         "label": label,
         "message": message,
         "color": color,
