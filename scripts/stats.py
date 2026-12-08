@@ -69,8 +69,11 @@ def render_stats(snapshots: list[tuple[datetime, int]]) -> str:
     snapshots.sort()
     total = sum(size for _, size in snapshots)
     oldest, newest = snapshots[0][0], snapshots[-1][0]
-    day_ago = datetime.now(timezone.utc) - timedelta(hours=24)
+    now = datetime.now(timezone.utc)
+    day_ago = now - timedelta(hours=24)
     last_day = [(ts, size) for ts, size in snapshots if ts >= day_ago]
+    hours = {ts.strftime("%Y%m%d%H") for ts, _ in last_day}
+    coverage = len(hours)
 
     today = datetime.now(timezone.utc).date()
     daily = [0] * 7
@@ -91,6 +94,7 @@ def render_stats(snapshots: list[tuple[datetime, int]]) -> str:
         f"| Snapshots retained | **{count}** |",
         f"| Total size | **{human_bytes(total)}** |",
         f"| Last 24h | {len(last_day)} {noun} · {human_bytes(sum(s for _, s in last_day))} |",
+        f"| Last 24h coverage | **{coverage}/24 hours** |",
         f"| Average snapshot | {human_bytes(total // count)} |",
         f"| Last 7 days (old → new) | `{sparkline(daily)}` |",
     ]

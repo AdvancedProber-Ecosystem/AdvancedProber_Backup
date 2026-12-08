@@ -1,17 +1,25 @@
+<div align="center">
+
 # AdvancedProber Backup
 
-[![backup](https://github.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/actions/workflows/backup.yml/badge.svg)](https://github.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/actions/workflows/backup.yml)
-[![latest snapshot](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/main/badges/latest.json)](https://github.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/tree/main/dumps)
-[![snapshots](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/main/badges/dumps.json)](https://github.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/tree/main/dumps)
-[![total size](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/main/badges/size.json)](https://github.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/tree/main/dumps)
+Hourly, non-sensitive research-data snapshots of the AdvancedProber PostgreSQL database.
 
-Hourly, **non-sensitive research data** backups of the AdvancedProber PostgreSQL
-database. Each snapshot is a self-contained `pg_dump` archive, so this repo is
-useful as data for research as well as disaster recovery.
+[![backup workflow](https://img.shields.io/github/actions/workflow/status/AdvancedProber-Ecosystem/AdvancedProber_Backup/backup.yml?style=for-the-badge&label=backup&logo=githubactions&logoColor=white)](https://github.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/actions/workflows/backup.yml)
+[![latest snapshot](https://img.shields.io/endpoint?style=for-the-badge&label=latest&logo=clockify&logoColor=white&url=https://raw.githubusercontent.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/main/badges/latest.json)](https://github.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/tree/main/dumps)
+[![snapshots](https://img.shields.io/endpoint?style=for-the-badge&label=snapshots&logo=postgresql&logoColor=white&url=https://raw.githubusercontent.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/main/badges/dumps.json)](https://github.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/tree/main/dumps)
+[![total size](https://img.shields.io/endpoint?style=for-the-badge&label=on%20disk&logo=files&logoColor=white&url=https://raw.githubusercontent.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/main/badges/size.json)](https://github.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/tree/main/dumps)
 
-This repository intentionally contains **only non-sensitive research data**.
-Authentication and operator material is excluded at dump time: `tokens`,
-`operator_login_challenges`, and `upload_30s_logs` never leave the server.
+[![cadence](https://img.shields.io/badge/cadence-hourly-2496ED?style=for-the-badge&logo=clockify&logoColor=white)](#how-it-works)
+[![format](https://img.shields.io/badge/format-pg__dump%20%2B%20zstd-336791?style=for-the-badge&logo=postgresql&logoColor=white)](#restore)
+[![retention](https://img.shields.io/badge/retention-48%20snapshots-8A2BE2?style=for-the-badge&logo=databricks&logoColor=white)](#how-it-works)
+[![scope](https://img.shields.io/badge/scope-non--sensitive%20research%20data-2EA043?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](#what-is-in-a-snapshot)
+
+</div>
+
+Each snapshot is a self-contained `pg_dump` archive, so this repo works as a
+research dataset as well as disaster recovery. It intentionally contains **only
+non-sensitive research data**: `tokens`, `operator_login_challenges`, and
+`upload_30s_logs` are excluded at dump time and never leave the server.
 
 <!-- STATS:START -->
 **1 hourly snapshot · 1.3 MB**
@@ -23,6 +31,7 @@ Authentication and operator material is excluded at dump time: `tokens`,
 | Snapshots retained | **1** |
 | Total size | **1.3 MB** |
 | Last 24h | 1 snapshot · 1.3 MB |
+| Last 24h coverage | **1/24 hours** |
 | Average snapshot | 1.3 MB |
 | Last 7 days (old → new) | `······█` |
 
@@ -45,10 +54,8 @@ Dumps use `pg_dump --format=custom --compress=zstd`, `--no-owner`, and
 ## Restore
 
 ```bash
-# Latest snapshot in this repo
 snapshot=$(ls -1t dumps/advancedprober-*.dump | head -n1)
 
-# Into a fresh database
 createdb -h localhost -U postgres advancedprober_restore
 pg_restore --dbname=postgres://postgres@localhost/advancedprober_restore \
   --no-owner --no-privileges --clean --if-exists "$snapshot"
@@ -73,6 +80,9 @@ psql -d advancedprober_restore -c "select count(*) from temperature_readings;"
 3. It commits and pushes. Nothing is stored or scheduled on the server, so the
    only copy of a snapshot is the committed one.
 
+The README only ever shows aggregate stats — the full snapshot list stays in
+[`dumps/`](dumps), so this page does not grow as the archive fills up.
+
 Required host access and the repository secrets are documented in
 [server/README.md](server/README.md).
 
@@ -86,4 +96,4 @@ Required host access and the repository secrets are documented in
   **Actions → db-backup → Run workflow** if a run has not appeared in a day.
 - Danger of public exposure is limited to the excluded tables above; if a new
   table ever holds credentials or personal data, add it to the exclusion list in
-  `server/advancedprober-backup.sh` **before** the next run.
+  `.github/workflows/backup.yml` **before** the next run.
