@@ -14,63 +14,89 @@ permissions:
   contents: write
 
 jobs:
-  pull:
+  snapshot:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      BACKUP_HOST: ${{ secrets.BACKUP_HOST }}
-      BACKUP_USER: ${{ secrets.BACKUP_USER }}
-      BACKUP_PATH: ${{ vars.BACKUP_PATH || '/srv/advancedprober-backups' }}
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DB_NAME: ${{ vars.DB_NAME || 'advancedprober' }}
+      RETAIN_SNAPSHOTS: ${{ vars.RETAIN_SNAPSHOTS || '48' }}
       MAX_FILE_MB: "90"
     steps:
       - uses: actions/checkout@v4
 
       - name: Skip when the repository is not configured yet
-        if: env.BACKUP_HOST == ''
+        if: env.DEPLOY_HOST == ''
         run: |
-          echo "::notice::BACKUP_HOST is not set; skipping this run."
+          echo "::notice::DEPLOY_HOST is not set; skipping this run."
           exit 0
 
       - name: Configure SSH
-        if: env.BACKUP_HOST != ''
+        if: env.DEPLOY_HOST != ''
         run: |
+          set -euo pipefail
           install -m 700 -d ~/.ssh
-          printf '%s\n' "${{ secrets.BACKUP_SSH_KEY }}" > ~/.ssh/id_ed25519
+          printf '%s\n' "${{ secrets.DEPLOY_SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -H "$BACKUP_HOST" >> ~/.ssh/known_hosts
+          printf '%s\n' "${{ secrets.DEPLOY_SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
 
-      - name: Fetch new snapshots
-        if: env.BACKUP_HOST != ''
+      - name: Dump the database on the server
+        if: env.DEPLOY_HOST != ''
         run: |
           set -euo pipefail
           mkdir -p dumps
-          rsync -az --ignore-existing --chmod=0644 \
-            -e "ssh -o BatchMode=yes -o ConnectTimeout=20" \
-            "${BACKUP_USER}@${BACKUP_HOST}:${BACKUP_PATH}/*.dump" dumps/
+          timestamp="$(date -u +%Y%m%dT%H%M%SZ)"
+          target="dumps/advancedprober-$timestamp.dump"
+          partial="$target.partial"
+
+          # Streamed over SSH: nothing is written on the server, so the only
+          # copy that exists is the one committed here.
+          ssh -o BatchMode=yes -o ConnectTimeout=20 "advancedprober-prod@$DEPLOY_HOST" \
+            "sudo -n -u postgres pg_dump \
+               --dbname=$DB_NAME \
+               --format=custom \
+               --compress=zstd:9 \
+               --no-owner \
+               --no-privileges \
+               --exclude-table-data=tokens \
+               --exclude-table-data=operator_login_challenges \
+               --exclude-table-data=upload_30s_logs" \
+            > "$partial"
+
+          if [ ! -s "$partial" ]; then
+            echo "::error::pg_dump produced an empty snapshot"
+            rm -f "$partial"
+            exit 1
+          fi
+          mv "$partial" "$target"
+          echo "snapshot: $target ($(du -h "$target" | cut -f1))"
 
       - name: Drop oversized snapshots
-        if: env.BACKUP_HOST != ''
+        if: env.DEPLOY_HOST != ''
         run: |
           set -euo pipefail
           max=$((MAX_FILE_MB * 1024 * 1024))
           find dumps -maxdepth 1 -name '*.dump' -size +"$max"c -print -delete | while read -r path; do
-            echo "::warning::Skipping $path: larger than ${MAX_FILE_MB} MB GitHub file limit"
+            echo "::warning::Removing $path: larger than ${MAX_FILE_MB} MB GitHub file limit"
           done
 
       - name: Prune to the newest snapshots
-        if: env.BACKUP_HOST != ''
+        if: env.DEPLOY_HOST != ''
         run: |
           set -euo pipefail
           mapfile -t snapshots < <(ls -1t dumps/advancedprober-*.dump 2>/dev/null || true)
           retain="${RETAIN_SNAPSHOTS:-48}"
-          ((${#snapshots[@]} > retain)) && rm -f "${snapshots[@]:retain}" || true
+          if ((${#snapshots[@]} > retain)); then
+            rm -f "${snapshots[@]:retain}"
+          fi
 
       - name: Regenerate stats and badges
-        if: env.BACKUP_HOST != ''
+        if: env.DEPLOY_HOST != ''
         run: python3 scripts/stats.py
 
       - name: Commit
-        if: env.BACKUP_HOST != ''
+        if: env.DEPLOY_HOST != ''
         run: |
           set -euo pipefail
           git config user.name "advancedprober-backup"

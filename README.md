@@ -52,17 +52,19 @@ psql -d advancedprober_restore -c "select count(*) from temperature_readings;"
 
 ## How it works
 
-1. On the database server, `advancedprober-backup.timer` runs
-   `pg_dump` hourly into `/srv/advancedprober-backups` and prunes snapshots
-   older than the retention window (default 48 hours).
-2. `backup.yml` runs hourly on GitHub Actions, `rsync`s any new snapshots into
-   `dumps/`, prunes the repo copy, regenerates `badges/*.json` and the stats
-   block above, then commits.
-3. Everything in the repo is plain, uncompressed-by-git commit history; each
-   snapshot is independently restorable.
+`backup.yml` runs hourly and is the only scheduler:
 
-Setup instructions for the server side and the required repository secrets are
-in [server/README.md](server/README.md).
+1. It SSHes to the database host as the deploy user and streams
+   `pg_dump --format=custom --compress=zstd:9` straight into
+   `dumps/advancedprober-<UTC timestamp>.dump`, running as the `postgres` user
+   through `sudo -n`.
+2. It drops snapshots above the 90 MB GitHub file limit, prunes to the newest
+   48, and regenerates `badges/*.json` plus the stats block above.
+3. It commits and pushes. Nothing is stored or scheduled on the server, so the
+   only copy of a snapshot is the committed one.
+
+Required host access and the repository secrets are documented in
+[server/README.md](server/README.md).
 
 ## Notes
 
