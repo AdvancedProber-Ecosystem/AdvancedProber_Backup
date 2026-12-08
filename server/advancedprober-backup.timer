@@ -1,0 +1,12 @@
+[Unit]
+Description=Hourly AdvancedProber PostgreSQL snapshot
+
+[Timer]
+# Offset from :00 so it does not collide with other hourly jobs or the
+# GitHub fetch that follows a few minutes later.
+OnCalendar=*-*-* *:07:00
+Persistent=true
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,79 @@
+name: db-backup
+
+on:
+  schedule:
+    # GitHub cron is UTC. Offset from the top of the hour to avoid the busiest slot.
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BACKUP_HOST: ${{ secrets.BACKUP_HOST }}
+      BACKUP_USER: ${{ secrets.BACKUP_USER }}
+      BACKUP_PATH: ${{ vars.BACKUP_PATH || '/srv/advancedprober-backups' }}
+      MAX_FILE_MB: "90"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Skip when the repository is not configured yet
+        if: env.BACKUP_HOST == ''
+        run: |
+          echo "::notice::BACKUP_HOST is not set; skipping this run."
+          exit 0
+
+      - name: Configure SSH
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "${{ secrets.BACKUP_SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "$BACKUP_HOST" >> ~/.ssh/known_hosts
+
+      - name: Fetch new snapshots
+        run: |
+          set -euo pipefail
+          mkdir -p dumps
+          rsync -az --ignore-existing --chmod=0644 \
+            -e "ssh -o BatchMode=yes -o ConnectTimeout=20" \
+            "${BACKUP_USER}@${BACKUP_HOST}:${BACKUP_PATH}/*.dump" dumps/
+
+      - name: Drop oversized snapshots
+        run: |
+          set -euo pipefail
+          max=$((MAX_FILE_MB * 1024 * 1024))
+          find dumps -maxdepth 1 -name '*.dump' -size +"$max"c -print -delete | while read -r path; do
+            echo "::warning::Skipping $path: larger than ${MAX_FILE_MB} MB GitHub file limit"
+          done
+
+      - name: Prune to the newest snapshots
+        run: |
+          set -euo pipefail
+          mapfile -t snapshots < <(ls -1t dumps/advancedprober-*.dump 2>/dev/null || true)
+          retain="${RETAIN_SNAPSHOTS:-48}"
+          ((${#snapshots[@]} > retain)) && rm -f "${snapshots[@]:retain}" || true
+
+      - name: Regenerate stats and badges
+        run: python3 scripts/stats.py
+
+      - name: Commit
+        run: |
+          set -euo pipefail
+          git config user.name "advancedprober-backup"
+          git config user.email "backup@advancedprober.invalid"
+          git add -A dumps badges README.md
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          newest=$(ls -1t dumps/advancedprober-*.dump 2>/dev/null | head -n1 || true)
+          git commit -m "backup: ${newest:-stats refresh} $(date -u +%FT%TZ)"
+          git push
