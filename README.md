@@ -14,7 +14,17 @@ Authentication and operator material is excluded at dump time: `tokens`,
 `operator_login_challenges`, and `upload_30s_logs` never leave the server.
 
 <!-- STATS:START -->
-> No snapshots yet. The first successful workflow run will publish one.
+**1 hourly snapshots · 1.3 MB**
+
+| Metric | Value |
+| --- | --- |
+| Latest snapshot | `2026-12-08T12:22Z` |
+| Oldest retained | `2026-12-08T12:22Z` |
+| Snapshots retained | **1** |
+| Total size | **1.3 MB** |
+| Last 24h | 1 snapshots · 1.3 MB |
+| Average snapshot | 1.3 MB |
+| Last 7 days (old → new) | `······█` |
 
 <!-- STATS:END -->
 
