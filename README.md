@@ -22,15 +22,15 @@ non-sensitive research data**: `tokens`, `operator_login_challenges`, and
 `upload_30s_logs` are excluded at dump time and never leave the server.
 
 <!-- STATS:START -->
-**1 hourly snapshot · 1.3 MB**
+**2 hourly snapshots · 2.7 MB**
 
 | Metric | Value |
 | --- | --- |
-| Latest snapshot | `2026-12-08T12:22Z` |
+| Latest snapshot | `2026-12-08T12:28Z` |
 | Oldest retained | `2026-12-08T12:22Z` |
-| Snapshots retained | **1** |
-| Total size | **1.3 MB** |
-| Last 24h | 1 snapshot · 1.3 MB |
+| Snapshots retained | **2** |
+| Total size | **2.7 MB** |
+| Last 24h | 2 snapshots · 2.7 MB |
 | Last 24h coverage | **1/24 hours** |
 | Average snapshot | 1.3 MB |
 | Last 7 days (old → new) | `······█` |
