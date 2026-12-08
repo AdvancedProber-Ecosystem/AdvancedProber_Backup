@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import re
+import urllib.parse
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -17,6 +18,10 @@ DUMPS = ROOT / "dumps"
 MANIFESTS = ROOT / "manifests"
 BADGES = ROOT / "badges"
 README = ROOT / "README.md"
+BADGE_BASE = (
+    "https://raw.githubusercontent.com/AdvancedProber-Ecosystem/"
+    "AdvancedProber_Backup/main/badges"
+)
 SNAPSHOTS = ROOT / "SNAPSHOTS.md"
 
 NAME_RE = re.compile(r"advancedprober-(\d{8}T\d{6}Z)\.dump$")
@@ -181,14 +186,60 @@ def render_snapshots(snapshots: list[tuple[datetime, str, int]]) -> str:
     return "\n".join(header + rows) + "\n"
 
 
-def update_readme(stats: str) -> None:
-    text = README.read_text()
-    updated = re.sub(
-        r"<!-- STATS:START -->.*?<!-- STATS:END -->",
-        f"<!-- STATS:START -->\n{stats}\n<!-- STATS:END -->",
+def render_badge_block(stamp: str) -> str:
+    """Dynamic badges get a per-snapshot query parameter.
+
+    shields caches the endpoint JSON by URL, and GitHub's camo proxy caches the
+    rendered image by URL. Changing the inner URL every run means both always
+    fetch the current badge file instead of pinning a stale one.
+    """
+
+    def endpoint(name: str, label: str, logo: str) -> str:
+        inner = f"{BADGE_BASE}/{name}.json?v={stamp}"
+        query = urllib.parse.urlencode(
+            {
+                "style": "for-the-badge",
+                "label": label,
+                "logo": logo,
+                "logoColor": "white",
+                "cacheSeconds": "180",
+                "url": inner,
+            }
+        )
+        return (
+            f"[![{label}](https://img.shields.io/endpoint?{query})]"
+            "(https://github.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/tree/main/dumps)"
+        )
+
+    workflow = (
+        "[![backup workflow](https://img.shields.io/github/actions/workflow/status/"
+        "AdvancedProber-Ecosystem/AdvancedProber_Backup/backup.yml"
+        "?style=for-the-badge&label=backup&logo=githubactions&logoColor=white)]"
+        "(https://github.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/actions/workflows/backup.yml)"
+    )
+    return "\n".join(
+        [
+            workflow,
+            endpoint("latest", "latest snapshot", "clockify"),
+            endpoint("dumps", "snapshots kept", "postgresql"),
+            endpoint("size", "archive size", "files"),
+        ]
+    )
+
+
+def update_marker(text: str, name: str, body: str) -> str:
+    return re.sub(
+        rf"<!-- {name}:START -->.*?<!-- {name}:END -->",
+        f"<!-- {name}:START -->\n{body}\n<!-- {name}:END -->",
         text,
         flags=re.DOTALL,
     )
+
+
+def update_readme(stats: str, stamp: str) -> None:
+    text = README.read_text()
+    updated = update_marker(text, "STATS", stats)
+    updated = update_marker(updated, "BADGES", render_badge_block(stamp or "none"))
     if updated != text:
         README.write_text(updated)
 
@@ -202,7 +253,8 @@ def main() -> None:
                 snapshots.append((ts, ts.strftime("%Y%m%dT%H%M%SZ"), path.stat().st_size))
     snapshots.sort()
 
-    update_readme(render_stats(snapshots))
+    stamp = snapshots[-1][1] if snapshots else "none"
+    update_readme(render_stats(snapshots), stamp)
     SNAPSHOTS.write_text(render_snapshots(snapshots))
 
     if snapshots:

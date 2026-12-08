@@ -4,10 +4,13 @@
 
 Hourly, non-sensitive research-data snapshots of the AdvancedProber PostgreSQL database.
 
+<!-- BADGES:START -->
 [![backup workflow](https://img.shields.io/github/actions/workflow/status/AdvancedProber-Ecosystem/AdvancedProber_Backup/backup.yml?style=for-the-badge&label=backup&logo=githubactions&logoColor=white)](https://github.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/actions/workflows/backup.yml)
-[![latest snapshot](https://img.shields.io/endpoint?style=for-the-badge&label=latest%20snapshot&logo=clockify&logoColor=white&cacheSeconds=120&url=https://raw.githubusercontent.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/main/badges/latest.json)](https://github.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/tree/main/dumps)
-[![snapshots](https://img.shields.io/endpoint?style=for-the-badge&label=snapshots%20kept&logo=postgresql&logoColor=white&cacheSeconds=120&url=https://raw.githubusercontent.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/main/badges/dumps.json)](https://github.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/tree/main/dumps)
-[![total size](https://img.shields.io/endpoint?style=for-the-badge&label=archive%20size&logo=files&logoColor=white&cacheSeconds=120&url=https://raw.githubusercontent.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/main/badges/size.json)](https://github.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/tree/main/dumps)
+[![latest snapshot](https://img.shields.io/endpoint?style=for-the-badge&label=latest+snapshot&logo=clockify&logoColor=white&cacheSeconds=180&url=https%3A%2F%2Fraw.githubusercontent.com%2FAdvancedProber-Ecosystem%2FAdvancedProber_Backup%2Fmain%2Fbadges%2Flatest.json%3Fv%3D20261208T124024Z)](https://github.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/tree/main/dumps)
+[![snapshots kept](https://img.shields.io/endpoint?style=for-the-badge&label=snapshots+kept&logo=postgresql&logoColor=white&cacheSeconds=180&url=https%3A%2F%2Fraw.githubusercontent.com%2FAdvancedProber-Ecosystem%2FAdvancedProber_Backup%2Fmain%2Fbadges%2Fdumps.json%3Fv%3D20261208T124024Z)](https://github.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/tree/main/dumps)
+[![archive size](https://img.shields.io/endpoint?style=for-the-badge&label=archive+size&logo=files&logoColor=white&cacheSeconds=180&url=https%3A%2F%2Fraw.githubusercontent.com%2FAdvancedProber-Ecosystem%2FAdvancedProber_Backup%2Fmain%2Fbadges%2Fsize.json%3Fv%3D20261208T124024Z)](https://github.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/tree/main/dumps)
+<!-- BADGES:END -->
+
 [![format](https://img.shields.io/badge/format-pg__dump%20%2B%20zstd-336791?style=for-the-badge&logo=postgresql&logoColor=white)](#restore)
 [![retention](https://img.shields.io/badge/retention-48%20snapshots-8A2BE2?style=for-the-badge&logo=databricks&logoColor=white)](#how-it-works)
 
