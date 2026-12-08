@@ -32,6 +32,7 @@ jobs:
           exit 0
 
       - name: Configure SSH
+        if: env.BACKUP_HOST != ''
         run: |
           install -m 700 -d ~/.ssh
           printf '%s\n' "${{ secrets.BACKUP_SSH_KEY }}" > ~/.ssh/id_ed25519
@@ -39,6 +40,7 @@ jobs:
           ssh-keyscan -H "$BACKUP_HOST" >> ~/.ssh/known_hosts
 
       - name: Fetch new snapshots
+        if: env.BACKUP_HOST != ''
         run: |
           set -euo pipefail
           mkdir -p dumps
@@ -47,6 +49,7 @@ jobs:
             "${BACKUP_USER}@${BACKUP_HOST}:${BACKUP_PATH}/*.dump" dumps/
 
       - name: Drop oversized snapshots
+        if: env.BACKUP_HOST != ''
         run: |
           set -euo pipefail
           max=$((MAX_FILE_MB * 1024 * 1024))
@@ -55,6 +58,7 @@ jobs:
           done
 
       - name: Prune to the newest snapshots
+        if: env.BACKUP_HOST != ''
         run: |
           set -euo pipefail
           mapfile -t snapshots < <(ls -1t dumps/advancedprober-*.dump 2>/dev/null || true)
@@ -62,9 +66,11 @@ jobs:
           ((${#snapshots[@]} > retain)) && rm -f "${snapshots[@]:retain}" || true
 
       - name: Regenerate stats and badges
+        if: env.BACKUP_HOST != ''
         run: python3 scripts/stats.py
 
       - name: Commit
+        if: env.BACKUP_HOST != ''
         run: |
           set -euo pipefail
           git config user.name "advancedprober-backup"
