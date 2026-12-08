@@ -79,17 +79,19 @@ def render_stats(snapshots: list[tuple[datetime, int]]) -> str:
         if 0 <= offset < 7:
             daily[6 - offset] += size
 
+    count = len(snapshots)
+    noun = "snapshot" if count == 1 else "snapshots"
     lines = [
-        f"**{len(snapshots)} hourly snapshots · {human_bytes(total)}**",
+        f"**{count} hourly {noun} · {human_bytes(total)}**",
         "",
         "| Metric | Value |",
         "| --- | --- |",
         f"| Latest snapshot | `{newest.strftime('%Y-%m-%dT%H:%MZ')}` |",
         f"| Oldest retained | `{oldest.strftime('%Y-%m-%dT%H:%MZ')}` |",
-        f"| Snapshots retained | **{len(snapshots)}** |",
+        f"| Snapshots retained | **{count}** |",
         f"| Total size | **{human_bytes(total)}** |",
-        f"| Last 24h | {len(last_day)} snapshots · {human_bytes(sum(s for _, s in last_day))} |",
-        f"| Average snapshot | {human_bytes(total // len(snapshots))} |",
+        f"| Last 24h | {len(last_day)} {noun} · {human_bytes(sum(s for _, s in last_day))} |",
+        f"| Average snapshot | {human_bytes(total // count)} |",
         f"| Last 7 days (old → new) | `{sparkline(daily)}` |",
     ]
     return "\n".join(lines) + "\n"
