@@ -20,25 +20,25 @@ non-sensitive research data**: `tokens`, `operator_login_challenges`, and
 `upload_30s_logs` are excluded at dump time and never leave the server.
 
 <!-- STATS:START -->
-**3 hourly snapshots · 4.0 MB**
+**4 hourly snapshots · 5.3 MB**
 
 | Metric | Value |
 | --- | --- |
-| Latest snapshot | `2026-12-08T12:34Z` |
+| Latest snapshot | `2026-12-08T12:36Z` |
 | Oldest retained | `2026-12-08T12:22Z` |
-| Snapshots retained | **3** |
-| Total size | **4.0 MB** |
-| Last 24h | 3 snapshots · 4.0 MB |
+| Snapshots retained | **4** |
+| Total size | **5.3 MB** |
+| Last 24h | 4 snapshots · 5.3 MB |
 | Last 24h coverage | **1/24 hours** |
 | Average snapshot | 1.3 MB |
 | Last 7 days (old → new) | `······█` |
 
-#### Latest snapshot contents — `2026-12-08T12:34Z`
+#### Latest snapshot contents — `2026-12-08T12:36Z`
 
 | Table | Rows |
 | --- | ---: |
 | `acknowledged_probes` | 25 |
-| `device_activity` | 11,753 |
+| `device_activity` | 11,757 |
 | `device_boots` | 531 |
 | `device_metadata` | 1 |
 | `error_logs` | 208 |
@@ -47,12 +47,12 @@ non-sensitive research data**: `tokens`, `operator_login_challenges`, and
 | `hourly_diagnostics` | 189 |
 | `ph_calibrations` | 6 |
 | `probes` | 25 |
-| `probes_activity` | 71,487 |
-| `raw_ph_readings` | 38,400 |
+| `probes_activity` | 71,537 |
+| `raw_ph_readings` | 38,420 |
 | `schema_migrations` | 42 |
-| `temperature_readings` | 68,144 |
+| `temperature_readings` | 68,194 |
 | `warning_logs` | 86 |
-| **Total** | **190,903** |
+| **Total** | **191,027** |
 
 <!-- STATS:END -->
 
