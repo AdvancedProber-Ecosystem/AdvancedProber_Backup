@@ -8,8 +8,6 @@ Hourly, non-sensitive research-data snapshots of the AdvancedProber PostgreSQL d
 [![latest snapshot](https://img.shields.io/endpoint?style=for-the-badge&label=latest&logo=clockify&logoColor=white&url=https://raw.githubusercontent.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/main/badges/latest.json)](https://github.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/tree/main/dumps)
 [![snapshots](https://img.shields.io/endpoint?style=for-the-badge&label=snapshots&logo=postgresql&logoColor=white&url=https://raw.githubusercontent.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/main/badges/dumps.json)](https://github.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/tree/main/dumps)
 [![total size](https://img.shields.io/endpoint?style=for-the-badge&label=on%20disk&logo=files&logoColor=white&url=https://raw.githubusercontent.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/main/badges/size.json)](https://github.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/tree/main/dumps)
-
-[![cadence](https://img.shields.io/badge/cadence-hourly-2496ED?style=for-the-badge&logo=clockify&logoColor=white)](#how-it-works)
 [![format](https://img.shields.io/badge/format-pg__dump%20%2B%20zstd-336791?style=for-the-badge&logo=postgresql&logoColor=white)](#restore)
 [![retention](https://img.shields.io/badge/retention-48%20snapshots-8A2BE2?style=for-the-badge&logo=databricks&logoColor=white)](#how-it-works)
 [![scope](https://img.shields.io/badge/scope-non--sensitive%20research%20data-2EA043?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](#what-is-in-a-snapshot)
