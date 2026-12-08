@@ -78,38 +78,9 @@ jobs:
         if: env.DEPLOY_HOST != ''
         run: |
           set -euo pipefail
-          mkdir -p manifests
           ssh -o BatchMode=yes -o ConnectTimeout=20 "advancedprober-prod@$DEPLOY_HOST" \
-            "DB_NAME='$DB_NAME' bash -s" <<'REMOTE' > /tmp/row-counts.txt
-          set -euo pipefail
-          sudo -n -u postgres psql -d "$DB_NAME" -At -F '|' -c "
-            SELECT c.relname,
-                   (xpath('/row/c/text()',
-                          query_to_xml(format('select count(*) as c from %I.%I', n.nspname, c.relname),
-                                       false, true, '')))[1]::text::bigint
-            FROM pg_class c
-            JOIN pg_namespace n ON n.oid = c.relnamespace
-            WHERE c.relkind = 'r' AND n.nspname = 'public'
-            ORDER BY c.relname"
-REMOTE
-          python3 - "${{ steps.dump.outputs.timestamp }}" <<'PY'
-          import json, pathlib, sys
-          excluded = {"tokens", "operator_login_challenges", "upload_30s_logs"}
-          tables = []
-          for line in pathlib.Path("/tmp/row-counts.txt").read_text().splitlines():
-              if "|" not in line:
-                  continue
-              name, rows = line.split("|", 1)
-              if name in excluded:
-                  continue
-              tables.append({"name": name, "rows": int(rows)})
-          manifest = {"snapshot": sys.argv[1], "tables": tables}
-          pathlib.Path("manifests").mkdir(exist_ok=True)
-          pathlib.Path(f"manifests/advancedprober-{sys.argv[1]}.json").write_text(
-              json.dumps(manifest, indent=2) + "\n"
-          )
-          print(f"manifest: {len(tables)} tables, {sum(t['rows'] for t in tables)} rows")
-          PY
+            "DB_NAME='$DB_NAME' bash -s" < scripts/remote-row-counts.sh > /tmp/row-counts.txt
+          python3 scripts/record-manifest.py "${{ steps.dump.outputs.timestamp }}"
 
       - name: Drop oversized snapshots
         if: env.DEPLOY_HOST != ''
