@@ -6,9 +6,9 @@ Hourly, non-sensitive research-data snapshots of the AdvancedProber PostgreSQL d
 
 <!-- BADGES:START -->
 [![backup workflow](https://img.shields.io/github/actions/workflow/status/AdvancedProber-Ecosystem/AdvancedProber_Backup/backup.yml?style=for-the-badge&label=backup&logo=githubactions&logoColor=white)](https://github.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/actions/workflows/backup.yml)
-[![latest snapshot](https://img.shields.io/endpoint?style=for-the-badge&label=latest+snapshot&logo=clockify&logoColor=white&cacheSeconds=180&url=https%3A%2F%2Fraw.githubusercontent.com%2FAdvancedProber-Ecosystem%2FAdvancedProber_Backup%2Fmain%2Fbadges%2Flatest.json%3Fv%3D20261208T124024Z)](https://github.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/tree/main/dumps)
-[![snapshots kept](https://img.shields.io/endpoint?style=for-the-badge&label=snapshots+kept&logo=postgresql&logoColor=white&cacheSeconds=180&url=https%3A%2F%2Fraw.githubusercontent.com%2FAdvancedProber-Ecosystem%2FAdvancedProber_Backup%2Fmain%2Fbadges%2Fdumps.json%3Fv%3D20261208T124024Z)](https://github.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/tree/main/dumps)
-[![archive size](https://img.shields.io/endpoint?style=for-the-badge&label=archive+size&logo=files&logoColor=white&cacheSeconds=180&url=https%3A%2F%2Fraw.githubusercontent.com%2FAdvancedProber-Ecosystem%2FAdvancedProber_Backup%2Fmain%2Fbadges%2Fsize.json%3Fv%3D20261208T124024Z)](https://github.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/tree/main/dumps)
+[![latest snapshot](https://img.shields.io/endpoint?style=for-the-badge&label=latest+snapshot&logo=clockify&logoColor=white&cacheSeconds=180&url=https%3A%2F%2Fraw.githubusercontent.com%2FAdvancedProber-Ecosystem%2FAdvancedProber_Backup%2Fmain%2Fbadges%2Flatest.json%3Fv%3D20261209T001237Z)](https://github.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/tree/main/dumps)
+[![snapshots kept](https://img.shields.io/endpoint?style=for-the-badge&label=snapshots+kept&logo=postgresql&logoColor=white&cacheSeconds=180&url=https%3A%2F%2Fraw.githubusercontent.com%2FAdvancedProber-Ecosystem%2FAdvancedProber_Backup%2Fmain%2Fbadges%2Fdumps.json%3Fv%3D20261209T001237Z)](https://github.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/tree/main/dumps)
+[![archive size](https://img.shields.io/endpoint?style=for-the-badge&label=archive+size&logo=files&logoColor=white&cacheSeconds=180&url=https%3A%2F%2Fraw.githubusercontent.com%2FAdvancedProber-Ecosystem%2FAdvancedProber_Backup%2Fmain%2Fbadges%2Fsize.json%3Fv%3D20261209T001237Z)](https://github.com/AdvancedProber-Ecosystem/AdvancedProber_Backup/tree/main/dumps)
 <!-- BADGES:END -->
 
 [![format](https://img.shields.io/badge/format-pg__dump%20%2B%20zstd-336791?style=for-the-badge&logo=postgresql&logoColor=white)](#restore)
@@ -22,39 +22,39 @@ non-sensitive research data**: `tokens`, `operator_login_challenges`, and
 `upload_30s_logs` are excluded at dump time and never leave the server.
 
 <!-- STATS:START -->
-**5 hourly snapshots · 6.7 MB**
+**6 hourly snapshots · 8.1 MB**
 
 | Metric | Value |
 | --- | --- |
-| Latest snapshot | `2026-12-08T12:40Z` |
+| Latest snapshot | `2026-12-09T00:12Z` |
 | Oldest retained | `2026-12-08T12:22Z` |
-| Snapshots retained | **5** |
-| Total size | **6.7 MB** |
-| Last 24h | 5 snapshots · 6.7 MB |
-| Last 24h coverage | **1/24 hours** |
+| Snapshots retained | **6** |
+| Total size | **8.1 MB** |
+| Last 24h | 6 snapshots · 8.1 MB |
+| Last 24h coverage | **2/24 hours** |
 | Average snapshot | 1.3 MB |
-| Last 7 days (old → new) | `······█` |
+| Last 7 days (old → new) | `·····█▂` |
 
-#### Latest snapshot contents — `2026-12-08T12:40Z`
+#### Latest snapshot contents — `2026-12-09T00:12Z`
 
 | Table | Rows |
 | --- | ---: |
 | `acknowledged_probes` | 25 |
-| `device_activity` | 11,765 |
-| `device_boots` | 531 |
+| `device_activity` | 12,481 |
+| `device_boots` | 532 |
 | `device_metadata` | 1 |
-| `error_logs` | 208 |
+| `error_logs` | 276 |
 | `events` | 0 |
 | `groups` | 6 |
-| `hourly_diagnostics` | 189 |
+| `hourly_diagnostics` | 201 |
 | `ph_calibrations` | 6 |
 | `probes` | 25 |
-| `probes_activity` | 71,637 |
-| `raw_ph_readings` | 38,460 |
+| `probes_activity` | 72,095 |
+| `raw_ph_readings` | 45,210 |
 | `schema_migrations` | 42 |
-| `temperature_readings` | 68,294 |
+| `temperature_readings` | 68,752 |
 | `warning_logs` | 86 |
-| **Total** | **191,275** |
+| **Total** | **199,738** |
 
 <!-- STATS:END -->
 
