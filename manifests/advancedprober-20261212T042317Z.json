@@ -1,0 +1,65 @@
+{
+  "snapshot": "20261212T042317Z",
+  "tables": [
+    {
+      "name": "acknowledged_probes",
+      "rows": 25
+    },
+    {
+      "name": "device_activity",
+      "rows": 18250
+    },
+    {
+      "name": "device_boots",
+      "rows": 551
+    },
+    {
+      "name": "device_metadata",
+      "rows": 1
+    },
+    {
+      "name": "error_logs",
+      "rows": 1108
+    },
+    {
+      "name": "events",
+      "rows": 0
+    },
+    {
+      "name": "groups",
+      "rows": 6
+    },
+    {
+      "name": "hourly_diagnostics",
+      "rows": 279
+    },
+    {
+      "name": "ph_calibrations",
+      "rows": 6
+    },
+    {
+      "name": "probes",
+      "rows": 25
+    },
+    {
+      "name": "probes_activity",
+      "rows": 95011
+    },
+    {
+      "name": "raw_ph_readings",
+      "rows": 85500
+    },
+    {
+      "name": "schema_migrations",
+      "rows": 42
+    },
+    {
+      "name": "temperature_readings",
+      "rows": 91341
+    },
+    {
+      "name": "warning_logs",
+      "rows": 86
+    }
+  ]
+}
