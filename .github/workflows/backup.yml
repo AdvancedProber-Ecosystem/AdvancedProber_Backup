@@ -3,7 +3,7 @@ name: db-backup
 on:
   schedule:
     # GitHub cron is UTC. Offset from the top of the hour to avoid the busiest slot.
-    - cron: "23 * * * *"
+    #- cron: "23 * * * *"
   workflow_dispatch:
 
 concurrency:
